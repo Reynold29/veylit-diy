@@ -18,7 +18,7 @@ func press(_ key: Int, _ typed: String, _ flags: NSEvent.ModifierFlags) -> KeyCo
 }
 
 check(Set(Keys.actions.map(\.id)) == Set(Keys.standard.keys), "every action has standard keys")
-check(Keys.combo(4, in: d).text == "⌃⌥V" && Keys.combo(1, in: d).text == "⌃⌥Space", "the standard keys are used until they're changed")
+check(Keys.combo(4, in: d).text == "⌥P" && Keys.combo(1, in: d).text == "⌃⌥Space", "the standard keys are used until they're changed")
 
 let shiftCommandV = combo(kVK_ANSI_V, shiftKey | cmdKey, "V")
 check(Keys.problem(shiftCommandV, for: 4, in: d, system: []) == nil, "⇧⌘V can be chosen")
@@ -27,7 +27,11 @@ check(Keys.combo(4, in: d) == shiftCommandV, "a choice is remembered")
 check(Keys.combo(5, in: d) == Keys.standard[5], "the others stay as they were")
 check(Keys.problem(shiftCommandV, for: 2, in: d, system: []) != nil, "two actions can't share keys")
 check(Keys.problem(shiftCommandV, for: 4, in: d, system: []) == nil, "choosing the same keys again is fine")
-check(Keys.problem(Keys.standard[4]!, for: 2, in: d, system: []) == nil, "keys that were given up are free")
+check(Keys.problem(Keys.standard[4]!, for: 4, in: d, system: []) == nil, "⌥P can be chosen again for the clipboard")
+check(Keys.problem(Keys.standard[4]!, for: 2, in: d, system: []) != nil, "but one modifier is refused for anything else")
+Keys.set(combo(kVK_F6, 0, "F6"), for: 5, in: d)
+check(Keys.problem(Keys.standard[5]!, for: 2, in: d, system: []) == nil, "keys that were given up are free")
+Keys.set(Keys.standard[5]!, for: 5, in: d)
 Keys.set(Keys.standard[4]!, for: 4, in: d)
 check(d.persistentDomain(forName: domain)?.isEmpty ?? true, "going back to the standard keys leaves nothing behind")
 d.set(Data("nonsense".utf8), forKey: "shortcut.4")

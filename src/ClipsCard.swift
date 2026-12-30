@@ -1,5 +1,5 @@
 // The island's Clipboard tab: your latest copies, each with where it came from.
-// Click one to paste it into the app you're in. The full window, with search, is still ⌃⌥V.
+// Click one to paste it into the app you're in. The full window, with search, is still ⌥P.
 
 import AppKit
 import SwiftUI

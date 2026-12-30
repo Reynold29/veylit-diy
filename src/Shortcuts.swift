@@ -1,6 +1,6 @@
 // The global shortcuts: which keys they use, and the rows in Settings that change them.
 //
-// Each one starts as ⌃⌥ and a key. Anything that shows a shortcut asks `Keys`, so tips,
+// Each one starts as ⌃⌥ and a key, except the clipboard, which is ⌥P. Anything that shows a shortcut asks `Keys`, so tips,
 // menus and the tour always show the keys that work.
 
 import AppKit
@@ -61,7 +61,7 @@ enum Keys {
         1: KeyCombo(key: kVK_Space, mods: controlKey | optionKey, name: "Space"),
         2: KeyCombo(key: kVK_ANSI_N, mods: controlKey | optionKey, name: "N"),
         3: KeyCombo(key: kVK_ANSI_P, mods: controlKey | optionKey, name: "P"),
-        4: KeyCombo(key: kVK_ANSI_V, mods: controlKey | optionKey, name: "V"),
+        4: KeyCombo(key: kVK_ANSI_P, mods: optionKey, name: "P"),
         5: KeyCombo(key: kVK_ANSI_Z, mods: controlKey | optionKey, name: "Z"),
     ]
 
@@ -78,8 +78,8 @@ enum Keys {
 
     /// Why these keys can't be used, or nil when they can.
     static func problem(_ c: KeyCombo, for id: UInt32, in d: UserDefaults = P.defaults, system: [KeyCombo] = systemKeys()) -> String? {
-        // One modifier would take ⌘C, or an accented letter, away from every app.
-        guard c.isFunctionKey || (c.mods & KeyCombo.all).nonzeroBitCount >= 2 else { return "Use at least two of ⌃ ⌥ ⇧ ⌘ with another key." }
+        // One modifier would take ⌘C, or an accented letter, away from every app. An action's own standard keys are always fine.
+        guard c.isFunctionKey || c.sameKeys(as: standard[id]!) || (c.mods & KeyCombo.all).nonzeroBitCount >= 2 else { return "Use at least two of ⌃ ⌥ ⇧ ⌘ with another key." }
         if let other = actions.first(where: { $0.id != id && combo($0.id, in: d).sameKeys(as: c) }) { return "\(c.text) is already used for “\(other.title)”." }
         if system.contains(where: c.sameKeys) { return "macOS already uses \(c.text)." }
         return nil
