@@ -23,8 +23,8 @@ final class Updater {
 
     /// Public half of the update signing key. The private half never leaves
     /// the maintainer's Mac (~/.veylit/update-signing-key).
-    nonisolated static let publicKey = "+lYPkOmN/f8/XrazY6+cKtyvmlowf8dD5/tR0WFh08M="
-    static let repo = "code-savan/veylit"
+    nonisolated static let publicKey = "0nXSa2GftePslEmLkJJpYbKo1A42UH1f/X5rWyl0gnE="
+    static let repo = "Reynold29/veylit-diy"
 
     enum State: Equatable {
         case idle, checking, upToDate, available(String), downloading(Double), ready(String), failed(String)

@@ -18,6 +18,10 @@ func runTests() throws {
     check(u.state == .failed("x"), "late progress leaves a failure alone")
     u.state = .idle
 
+    // This fork updates from its own releases, signed with its own key. The original's must never install over it.
+    check(Updater.repo == "Reynold29/veylit-diy", "updates come from this repo")
+    check(Updater.publicKey != "+lYPkOmN/f8/XrazY6+cKtyvmlowf8dD5/tR0WFh08M=", "the original project's key isn't trusted")
+
     check(Updater.isNewer("2.10.0", than: "2.9.9") && !Updater.isNewer("2.5.0", than: "2.5.0") && !Updater.isNewer("2.4.9", than: "2.5"), "version order")
     check(Updater.version(of: URL(fileURLWithPath: "/x/Veylit-2.6.0.dmg")) == "2.6.0", "version from the saved download")
 

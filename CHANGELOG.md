@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.7.0
+
+The first release of this fork, [Reynold29/veylit-diy](https://github.com/Reynold29/veylit-diy), based on
+[Veylit](https://github.com/code-savan/veylit) 2.6.0.
+
+**New**
+- **The clipboard opens in the island.** Press ⌥P and the island grows into everything you copied: type to
+  search, ↑ ↓ to choose, ↩ to paste. The big window with previews is still there, behind Open Window.
+- **A Clipboard tab that's always there**, with your whole history. Switch it off in Settings › Clipboard and
+  only the shortcut brings it.
+- **Choose your own keyboard shortcuts** in Settings › General. By @pedramghafoori.
+- **Pick the clipboard's shortcut** in Settings › Clipboard too. Keys that Veylit or macOS already uses are refused.
+
+**Better**
+- Now Playing and Clipboard swap places: whichever happened last comes first. By @Inkprince.
+
+**Changed**
+- Updates now come only from this fork's releases, signed with its own key.
+
 ## 2.6.0
 
 **New**

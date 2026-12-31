@@ -9,8 +9,7 @@ Music, focus, files, your day, and AirDrop-style sending to Windows PCs and Andr
 
 <p align="center">
   <a href="https://tryveylit.com"><b>tryveylit.com</b></a> ·
-  <a href="https://github.com/code-savan/veylit/releases/latest/download/Veylit.dmg"><b>Download for Mac</b></a> ·
-  <a href="#install">Homebrew</a> ·
+  <a href="https://github.com/Reynold29/veylit-diy/releases/latest/download/Veylit.dmg"><b>Download for Mac</b></a> ·
   <a href="https://www.tryveylit.com/support">Support</a> ·
   <a href="https://github.com/code-savan/veylit/releases/download/v2.2.0/Veylit-Product-Film.mp4">Watch the film in full quality</a>
 </p>
@@ -31,15 +30,12 @@ always feels like part of the display rather than a window sitting on it.
 
 If you like it, a ⭐ helps other people find it.
 
+> **This is a fork** of [code-savan/veylit](https://github.com/code-savan/veylit), where Veylit is made. It has its own
+> releases and updates only from them. The website, film and support links go to the original project.
+
 ## Install
 
-**Download:** grab [Veylit.dmg](https://github.com/code-savan/veylit/releases/latest/download/Veylit.dmg), open it and drag Veylit to Applications.
-
-**Homebrew:**
-
-```sh
-brew install --cask code-savan/tap/veylit
-```
+**Download:** grab [Veylit.dmg](https://github.com/Reynold29/veylit-diy/releases/latest/download/Veylit.dmg), open it and drag Veylit to Applications.
 
 **First launch:** Veylit is open source and self-signed rather than signed through Apple's paid
 developer programme, so macOS asks you to confirm it once:
@@ -47,8 +43,6 @@ developer programme, so macOS asks you to confirm it once:
 1. Open Veylit. macOS says it can't check it for malware. Click **Done**.
 2. Open **System Settings › Privacy & Security**, scroll down and click **Open Anyway** next to Veylit.
 3. Confirm with your password. That's it; it opens normally from then on.
-
-(The Homebrew install skips this step for you; see the tap's caveats.)
 
 > **Help remove this step.** Notarization through Apple costs $99 a year. The goal is **$300**:
 > three years of notarized releases, so Veylit opens for everyone without the warning. $99 already
@@ -67,7 +61,7 @@ those, download the latest version once by hand.
 | **Today** | Your next meeting, from any calendar on your Mac (Google Calendar too), with a countdown and a one-click **Join** (Zoom, Meet, Teams, Webex), iPhone Live Activities, alarms and the latest alert, all in one place. |
 | **iPhone Live Activities** | Rides, deliveries and scores that macOS shows from your iPhone appear in the island. Shortcuts can push their own with `veylit://activity`. |
 | **AirPods & Bluetooth** | Connect your AirPods and the island shows left, right and case battery rings. Click the battery for every device, with one-click connect. |
-| **Clipboard history** | ⌥P opens everything you copied in the last 24 hours (or 7 or 30 days): rest the pointer on a copy to see it in full, click to copy it again. Videos play, websites show their first screen, files and colours open up. Type to search, ↩ to paste, ⌘P to pin. It can also remember the page or file each copy came from (Settings › Clipboard): ⌥↩ pastes it with its source, ⌥⇧↩ pastes a rough reference, ⌘O goes back there. A **Copies** tab in the island shows the latest ones, if you turn it on. Drag the window anywhere; click outside to close it. |
+| **Clipboard history** | ⌥P opens everything you copied in the last 24 hours (or 7 or 30 days), right in the island: type to search, ↑ ↓ to choose, ↩ to paste. Pick your own shortcut in Settings › Clipboard. **Open Window** shows it all in a bigger window: rest the pointer on a copy to see it in full, click to copy it again. Videos play, websites show their first screen, files and colours open up. Type to search, ↩ to paste, ⌘P to pin. It can also remember the page or file each copy came from (Settings › Clipboard): ⌥↩ pastes it with its source, ⌥⇧↩ pastes a rough reference, ⌘O goes back there. The **Clipboard** tab is always in the island; switch it off in Settings › Clipboard and only the shortcut brings it. Drag the window anywhere; click outside to close it. |
 | **Undo** | Close an app or move, rename or trash a file by mistake? ⌃⌥Z brings it back, or pick it in the Undo tab. |
 | **Automatic privacy** | Screen sharing, presenting or (optionally) your camera turns Privacy on by itself, so titles, notes and clips stay hidden, then turns it off afterwards. |
 | **Lock Screen** | A glass now-playing card on the lock screen with play/pause and skip, or your focus timer or alarm when nothing's playing. |
@@ -128,9 +122,7 @@ updater with an Ed25519 key (`scripts/sign_update.swift`); its public half is in
 
 1. Bump `CFBundleShortVersionString` / `CFBundleVersion` in `assets/Info.plist` and add a CHANGELOG entry.
 2. `./scripts/test.sh && ./scripts/build.sh` (makes `Veylit.dmg` and `Veylit.dmg.sig`).
-3. `gh release create vX.Y.Z Veylit.dmg Veylit.dmg.sig --title "…" --notes "…"`. Installs on 2.5.1 or later pick it up within a day (2.5 and older download updates but never install them).
-4. In [code-savan/homebrew-tap](https://github.com/code-savan/homebrew-tap), update `version` and `sha256` (`shasum -a 256 Veylit.dmg`) in `Casks/veylit.rb`.
-5. Set the version, news line and features in `site/release.js`, then run `python3 scripts/site-seo.py`. Every page reads that one file.
+3. `gh release create vX.Y.Z -R Reynold29/veylit-diy --target dev Veylit.dmg Veylit.dmg.sig --title "…" --notes "…"`. Installs on 2.5.1 or later pick it up within a day (2.5 and older download updates but never install them).
 
 ### The website
 
