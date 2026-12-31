@@ -196,7 +196,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func quickNote() { NoteWindow.shared.toggle() }
     @objc func startFocus() { Activities.shared.start(); island?.open(.focus) }
     @objc func togglePrivacy() { PrivacyGuard.shared.manualToggle(); withAnimation(Motion.smooth) { Activities.shared.privacy.toggle() } }
-    @objc func showClipboard() { ClipboardController.shared.toggle() }
+    @objc func showClipboard() { ClipboardController.shared.toggleInIsland() }
     @objc func quit() { NSApp.terminate(nil) }
 
     func syncLaunchAtLogin(_ on: Bool) {
@@ -225,7 +225,7 @@ final class HotKeys {
             case 1: IslandController.shared?.toggle()
             case 2: NoteWindow.shared.toggle()
             case 3: PrivacyGuard.shared.manualToggle(); withAnimation(Motion.smooth) { Activities.shared.privacy.toggle() }
-            case 4: ClipboardController.shared.toggle()
+            case Keys.clipboard: ClipboardController.shared.toggleInIsland()
             case 5: RecentsModel.shared.undoLast()
             default: break
             }

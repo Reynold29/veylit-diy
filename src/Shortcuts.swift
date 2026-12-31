@@ -53,6 +53,7 @@ struct KeyCombo: Codable, Equatable {
 }
 
 enum Keys {
+    static let clipboard: UInt32 = 4
     /// `id` is the number `HotKeys.perform` knows it by.
     static let actions: [(id: UInt32, title: String)] = [
         (1, "Open or close the island"), (4, "Clipboard history"), (5, "Undo the last thing you closed or moved"), (2, "Floating note"), (3, "Privacy mode"),
@@ -78,10 +79,14 @@ enum Keys {
 
     /// Why these keys can't be used, or nil when they can.
     static func problem(_ c: KeyCombo, for id: UInt32, in d: UserDefaults = P.defaults, system: [KeyCombo] = systemKeys()) -> String? {
-        // One modifier would take ⌘C, or an accented letter, away from every app. An action's own standard keys are always fine.
-        guard c.isFunctionKey || c.sameKeys(as: standard[id]!) || (c.mods & KeyCombo.all).nonzeroBitCount >= 2 else { return "Use at least two of ⌃ ⌥ ⇧ ⌘ with another key." }
-        if let other = actions.first(where: { $0.id != id && combo($0.id, in: d).sameKeys(as: c) }) { return "\(c.text) is already used for “\(other.title)”." }
-        if system.contains(where: c.sameKeys) { return "macOS already uses \(c.text)." }
+        // One modifier would take ⌘C, or an accented letter, away from every app.
+        // The clipboard can have ⌥ alone, like the ⌥P it starts with.
+        let mods = c.mods & KeyCombo.all, optionAlone = id == clipboard && mods == UInt32(optionKey)
+        guard c.isFunctionKey || optionAlone || mods.nonzeroBitCount >= 2 else {
+            return id == clipboard ? "Use ⌥, or at least two of ⌃ ⌥ ⇧ ⌘, with another key." : "Use at least two of ⌃ ⌥ ⇧ ⌘ with another key."
+        }
+        if let other = actions.first(where: { $0.id != id && combo($0.id, in: d).sameKeys(as: c) }) { return "\(c.text) is already used for “\(other.title)”. Press different keys." }
+        if system.contains(where: c.sameKeys) { return "macOS already uses \(c.text). Press different keys." }
         return nil
     }
 
@@ -177,7 +182,7 @@ struct ShortcutSection: View {
     var body: some View {
         let r = KeyRecorder.shared
         Section {
-            ForEach(Keys.actions, id: \.id) { row($0.id, $0.title) }
+            ForEach(Keys.actions, id: \.id) { ShortcutRow(id: $0.id, title: $0.title) }
             if r.changed { Button("Use the Standard Shortcuts") { withAnimation(Motion.pick(Motion.smooth)) { r.reset() } } }
         } header: {
             Text("Keyboard")
@@ -186,8 +191,14 @@ struct ShortcutSection: View {
         }
         .onDisappear { r.stop() }
     }
+}
 
-    private func row(_ id: UInt32, _ title: String) -> some View {
+/// One shortcut. Click it and press the new keys; it says why when they can't be used.
+struct ShortcutRow: View {
+    let id: UInt32
+    let title: String
+
+    var body: some View {
         let r = KeyRecorder.shared, waiting = r.recording == id, combo = r.combos[id]!
         return LabeledContent {
             Button { withAnimation(Motion.pick(Motion.smooth)) { r.toggle(id) } } label: {

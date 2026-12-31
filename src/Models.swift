@@ -167,7 +167,9 @@ final class IslandModel {
     /// Space either side of what's in the open island.
     var cardInset: CGFloat { compact ? 14 : 20 }
     /// The Desktops and Clipboard tabs each make the tab bar one icon longer.
-    private var expandedWidth: CGFloat { (compact ? 432 : 500) + (P.spaces ? 28 : 0) + (P.clipsTab ? 28 : 0) }
+    private var expandedWidth: CGFloat { (compact ? 432 : 500) + (P.spaces ? 28 : 0) + (P.clipsTab || clipsIsGuest ? 28 : 0) }
+    /// Clipboard is switched off as a tab, and only here because its shortcut opened it.
+    var clipsIsGuest: Bool { tab == .clips && !P.clipsTab }
     var hud: HUDKind?
     var hudValue: Double = 0
     var hudCharging = false
@@ -296,7 +298,7 @@ final class IslandModel {
         if Activities.shared.hasTimer && !MediaModel.shared.playing { return .focus }
         if MediaModel.shared.playing { return .media }
         if Activities.shared.hasTimer { return .focus }
-        return tab == .devices || tab == .help ? .media : tab
+        return tab == .devices || tab == .help || clipsIsGuest ? .media : tab
     }
 
     // MARK: the first tab
@@ -306,7 +308,7 @@ final class IslandModel {
 
     /// The tabs in the order they show.
     var bar: [IslandTab] {
-        let all = IslandTab.bar, front: [IslandTab] = lead == .clips ? [.clips, .media] : [.media, .clips]
+        let all = IslandTab.bar + (clipsIsGuest ? [.clips] : []), front: [IslandTab] = lead == .clips ? [.clips, .media] : [.media, .clips]
         return front.filter(all.contains) + all.filter { !front.contains($0) }
     }
 
@@ -357,7 +359,10 @@ final class IslandModel {
         let all = bar
         tabForward = (all.firstIndex(of: newTab) ?? all.count) > (all.firstIndex(of: tab) ?? all.count)
         userChoseTab = true
-        withAnimation(Motion.pick(Motion.morph)) { tab = newTab }
+        withAnimation(Motion.pick(Motion.morph)) {
+            tab = newTab
+            if newTab != .clips { ClipboardController.shared.leftIsland() }
+        }
     }
 
     func setStyle(_ newStyle: IslandStyle) {

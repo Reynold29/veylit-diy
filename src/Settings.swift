@@ -484,20 +484,28 @@ private struct ClipboardPane: View {
     @AppStorage("clipWords") private var words = true
     @AppStorage("clipLinkPreviews") private var previews = true
     @AppStorage("clipSources") private var sources = false
-    @AppStorage("clipsTab") private var tab = false
+    @AppStorage("clipsTab") private var tab = true
     @AppStorage("undoHistory") private var undo = true
     @AppStorage("historyHours") private var hours = 24.0
     var body: some View {
+        let recorder = KeyRecorder.shared, keys = recorder.combos[Keys.clipboard]!.text
         Form {
-            Section { PaneHeader(pane: .clipboard, detail: "What you copied, closed and moved, ready to bring back. \(Keys.text(4)) opens your copies. The Undo tab in the island has the rest.") }
+            Section { PaneHeader(pane: .clipboard, detail: "What you copied, closed and moved, ready to bring back. \(keys) opens your copies in the island. The Undo tab in the island has the rest.") }
+            Section {
+                ShortcutRow(id: Keys.clipboard, title: "Open the clipboard")
+            } header: { Text("Shortcut") } footer: {
+                Text("Click the shortcut, then press the new keys. Esc cancels. It has to be one that Veylit and macOS don't use already.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .onDisappear { recorder.stop() }
             Section {
                 Toggle("Keep clipboard history", isOn: $enabled)
-                Toggle("Show my latest copies in the island", isOn: $tab).disabled(!enabled)
+                Toggle("Always show Clipboard in the island", isOn: $tab).disabled(!enabled)
                     .onChange(of: tab) { _, on in if !on, IslandModel.shared.tab == .clips { IslandModel.shared.tab = .media } }
                 Toggle("Find words inside copied images", isOn: $words).disabled(!enabled)
                 Toggle("Preview copied links", isOn: $previews).disabled(!enabled)
                 Toggle("Remember where copies came from", isOn: $sources).disabled(!enabled)
-                Button("Open Clipboard History (\(Keys.text(4)))") { ClipboardController.shared.show() }
+                Button("Open Clipboard History (\(keys))") { ClipboardController.shared.toggleInIsland() }
                 AccessibilityRow(reason: "Lets Veylit paste for you, and see page titles and file names for copies. Without it, clips are copied and you press ⌘V.")
             } header: { Text("Copies") } footer: {
                 Text("When you select a copied link, Veylit visits it to show the page or play a few quiet seconds of the video. It never signs in, keeps no cookies, and waits for your click on links that look private. Where a copy came from is kept with the copy, only on this Mac. Private browser windows are left out when Veylit can tell.")
@@ -643,7 +651,7 @@ private struct AboutPane: View {
                 .toggleStyle(.checkbox).font(.system(size: 12))
                 .help("Once a day Veylit sends a random ID, its version, the macOS version and the chip type, so we know how many Macs use it. Nothing about you or what you do.")
             HStack(spacing: 10) {
-                Link("Source on GitHub", destination: URL(string: "https://github.com/code-savan/veylit")!)
+                Link("Source on GitHub", destination: URL(string: "https://github.com/\(Updater.repo)")!)
                 Text("·").foregroundStyle(.tertiary)
                 Link("Support Veylit", destination: URL(string: "https://www.tryveylit.com/support")!)
                 Text("·").foregroundStyle(.tertiary)
