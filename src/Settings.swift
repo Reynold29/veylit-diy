@@ -522,6 +522,7 @@ private struct ClipboardPane: View {
     @AppStorage("clipsTab") private var tab = true
     @AppStorage("undoHistory") private var undo = true
     @AppStorage("historyHours") private var hours = 24.0
+    @AppStorage("clipHours") private var clipHours = P.clipHoursAtFirst
     var body: some View {
         let recorder = KeyRecorder.shared, keys = recorder.combos[Keys.clipboard]!.text
         Form {
@@ -535,6 +536,12 @@ private struct ClipboardPane: View {
             .onDisappear { recorder.stop() }
             Section {
                 Toggle("Keep clipboard history", isOn: $enabled)
+                Picker("Keep copies for", selection: $clipHours) {
+                    Text("24 hours").tag(24.0); Text("3 days").tag(72.0); Text("7 days").tag(P.clipHoursAtFirst); Text("14 days").tag(336.0)
+                    Text("30 days").tag(720.0); Text("90 days").tag(2160.0); Text("Until I clear them").tag(0.0)
+                }
+                .disabled(!enabled)
+                .onChange(of: clipHours) { _, _ in ClipboardModel.shared.prune() }
                 Toggle("Always show Clipboard in the island", isOn: $tab).disabled(!enabled)
                     .onChange(of: tab) { _, on in if !on, IslandModel.shared.tab == .clips { IslandModel.shared.tab = .media } }
                 Toggle("Find words inside copied images", isOn: $words).disabled(!enabled)
@@ -553,12 +560,12 @@ private struct ClipboardPane: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {
-                Picker("Keep for", selection: $hours) { Text("24 hours").tag(24.0); Text("7 days").tag(168.0); Text("30 days").tag(720.0) }
-                    .onChange(of: hours) { _, _ in RecentsModel.shared.prune(); ClipboardModel.shared.prune() }
+                Picker("Keep Undo for", selection: $hours) { Text("24 hours").tag(24.0); Text("7 days").tag(168.0); Text("30 days").tag(720.0) }
+                    .onChange(of: hours) { _, _ in RecentsModel.shared.prune() }
                 LabeledContent("Saved now") { Text("\(ClipboardModel.shared.items.count) copies, \(RecentsModel.shared.actions.count) to undo").foregroundStyle(.secondary) }
                 Button("Clear Everything (Keep Pinned)", role: .destructive) { ClipboardModel.shared.clear(keepPinned: true); RecentsModel.shared.clear() }
             } header: { Text("Your history") } footer: {
-                Text("Stored only on this Mac. Undo keeps names and places, never what's inside a file. Passwords from 1Password, Bitwarden, Passwords and anything marked private are never saved, and nothing is recorded while Privacy is on. Pinned copies stay until you delete them.")
+                Text("Stored only on this Mac. Undo keeps names and places, never what's inside a file. Passwords from 1Password, Bitwarden, Passwords and anything marked private are never saved, and nothing is recorded while Privacy is on. Pinned copies stay until you delete them. Besides those, the newest \(ClipboardModel.most.formatted()) copies are kept, with up to \(ClipboardModel.mostImages) pictures.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

@@ -133,8 +133,8 @@ private struct ClipLine: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(ClipRow.label(item)).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Ink.primary).lineLimit(1)
                         HStack(spacing: 4) {
-                            if let icon = item.appBundleID.flatMap(AppIcons.icon) { Image(nsImage: icon).resizable().frame(width: 11, height: 11) }
-                            Text(place).lineLimit(1).truncationMode(.middle)
+                            if let icon = item.appBundleID.flatMap(AppIcons.icon) { Image(nsImage: icon).resizable().frame(width: 13, height: 13) }
+                            Text(item.origin).lineLimit(1)
                         }
                         .font(.system(size: 11)).foregroundStyle(Ink.secondary)
                     }
@@ -144,7 +144,7 @@ private struct ClipLine: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(item.title), \(item.text.prefix(200)), \(place)").accessibilityHint("Pastes it")
+            .accessibilityLabel("\(item.title), \(item.text.prefix(200)), \(item.origin)").accessibilityHint("Pastes it")
             if hover, item.canCite {
                 Button { paste(.withSource) } label: { Image(systemName: "quote.opening").font(.system(size: 11, weight: .semibold)) }
                     .buttonStyle(IconButtonStyle(size: 26)).help("Paste with its source").accessibilityLabel("Paste with its source")
@@ -169,13 +169,6 @@ private struct ClipLine: View {
             Divider()
             Button("Delete") { ClipboardModel.shared.delete(item); ClipboardModel.shared.forgetDeleted() }
         }
-    }
-
-    /// "EdTech in Schools · example.org", or when it was copied if nobody knows where.
-    private var place: String {
-        guard let source = item.source else { return item.date.formatted(.relative(presentation: .named)) }
-        guard let more = source.detail else { return source.name }
-        return source.name + " · " + more
     }
 
     private func press() {

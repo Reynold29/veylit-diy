@@ -8,6 +8,7 @@ func check(_ what: String, _ ok: Bool) { print(ok ? "  ok    \(what)" : "  FAIL 
 _ = NSApplication.shared
 NSApp.setActivationPolicy(.accessory)
 let tabFromTheStart = MainActor.assumeIsolated { IslandTab.bar.contains(.clips) }
+UserDefaults.standard.removeObject(forKey: "clipHours")   // another suite may have left one
 UserDefaults.standard.register(defaults: ["clipsTab": false, "tips": false, "haptics": false])
 let folder = FileManager.default.temporaryDirectory.appendingPathComponent("veylit-clip-island-\(UUID().uuidString)")
 try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -36,6 +37,37 @@ MainActor.assumeIsolated {
     check("a search in the window doesn't hide anything here", clips.shown.count == 120)
     c.toggleInIsland()
     check("the shortcut then takes the keyboard, and stays open", clips.inIsland && island.mode == .expanded)
+    // Past copies, and where and when each was copied.
+    let day = 86_400.0
+    clips.items = [item("6 days", 6 * day), item("8 days", 8 * day), item("8 days, pinned", 8 * day, pinned: true)]
+    clips.prune()
+    check("copies are kept for 7 days at first", P.clipHours == 168 && clips.newest.map(\.text) == ["6 days", "8 days, pinned"])
+    UserDefaults.standard.register(defaults: ["clipHours": 0.0])
+    clips.items = (0..<400).map { item("past \($0)", Double($0) * day) }
+    clips.trim(); clips.prune()
+    check("or until you clear them, if you choose that", clips.newest.count == 400)
+    UserDefaults.standard.register(defaults: ["clipHours": 24.0])
+    clips.items = [item("new", 60), item("old", 3 * day), item("old, pinned", 3 * day, pinned: true)]
+    clips.prune()
+    check("a shorter limit spares pinned ones, too", clips.newest.map(\.text) == ["new", "old, pinned"])
+    UserDefaults.standard.register(defaults: ["clipHours": 0.0])
+    clips.items = (0...ClipboardModel.most).map { item("many \($0)", Double($0)) }
+    clips.trim()
+    check("the oldest go when there are very many", clips.items.count == ClipboardModel.most && clips.items.last?.text == "many \(ClipboardModel.most - 1)")
+    let began = Date(); _ = clips.newest
+    let took = Date().timeIntervalSince(began) * 1000
+    print("        newest of \(ClipboardModel.most): \(String(format: "%.1f", took)) ms")
+    check("a full history is still quick to show", took < 50)
+    let cal = Calendar.current, noon = cal.date(from: DateComponents(year: 2026, month: 6, day: 17, hour: 12))!
+    func at(_ d: Int, _ m: Int = 6, _ y: Int = 2026) -> Date { cal.date(from: DateComponents(year: y, month: m, day: d, hour: 9, minute: 5))! }
+    let time = at(17).formatted(date: .omitted, time: .shortened)
+    check("today and yesterday by name, with the time", ClipItem.when(at(17), now: noon) == "Today, \(time)" && ClipItem.when(at(16), now: noon) == "Yesterday, \(time)")
+    check("other days by date, with the time", ClipItem.when(at(3), now: noon).contains("3") && ClipItem.when(at(3), now: noon).hasSuffix(", \(time)") && !ClipItem.when(at(3), now: noon).contains("2026"))
+    check("other years say so", ClipItem.when(at(3, 6, 2025), now: noon).contains("2025"))
+    var fromFinder = item("x", 0); fromFinder.appBundleID = "com.apple.finder"
+    check("each says which app it's from", fromFinder.origin.hasPrefix("Finder · Today, "))
+    fromFinder.appBundleID = "no.such.app"
+    check("an app that's gone is left out", fromFinder.origin.hasPrefix("Today, "))
     controller.collapse(); clips.items = few
     UserDefaults.standard.register(defaults: ["clipsTab": false])
 

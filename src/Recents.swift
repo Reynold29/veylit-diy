@@ -15,6 +15,10 @@ extension P {
     /// How long copies and recent actions are kept: 24 hours, or 7 days.
     static var historyHours: Double { double("historyHours", 24) }
     static var historyCutoff: Date { Date().addingTimeInterval(-historyHours * 3600) }
+    /// How long copies are kept: a week, unless you choose otherwise. 0 is until you clear them.
+    static let clipHoursAtFirst = 168.0
+    static var clipHours: Double { double("clipHours", clipHoursAtFirst) }
+    static var clipCutoff: Date { clipHours > 0 ? Date().addingTimeInterval(-clipHours * 3600) : .distantPast }
 }
 
 struct RecentAction: Identifiable, Codable, Equatable {

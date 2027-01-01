@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.8.3 (2027-01-01)
+
+**Changed**
+- **Choose how long copies are kept** at the top of Settings › Clipboard & Undo: from 24 hours to 90 days, or until you
+  clear them. It starts at 7 days, or 30 if that was your choice before. Pinned copies always stay.
+
+## 2.8.2 (2027-01-01)
+
+**Changed**
+- **The clipboard keeps every copy** until you clear it, up to 5,000 copies and 300 pictures. They used to go after
+  24 hours. To keep them for less, go to Settings › Clipboard & Undo. Undo has its own setting there now.
+- **Each copy says where and when:** the app's icon and name, then the date and time, in the island and the window.
+
+**Fixed**
+- Longer app names from iPhone Live Activities were cut off in the notch ("WhatsA", "Google "), which also pushed up
+  against the macOS pill for the same app. They now widen the notch only when there's a time, score or percentage to
+  show. The others are in Today, with their whole name.
+
 ## 2.8.1 (2027-01-01)
 
 **Changed**
