@@ -1,7 +1,8 @@
 // Where copies came from: tidying what apps report, and writing it out.
+// Also the small pictures of copied files, drawn in a temporary folder.
 // Works on made-up titles and addresses; reads nothing on your Mac.
 
-import Foundation
+import AppKit
 
 var failures = 0
 func check(_ ok: Bool, _ what: String) { print(ok ? "  ok  \(what)" : "FAIL  \(what)"); if !ok { failures += 1 } }
@@ -43,6 +44,42 @@ MainActor.assumeIsolated {
     copy.appBundleID = "no.such.app"
     check(copy.origin.hasPrefix("Today, "), "an app that's gone is left out")
 }
+
+print("Pictures of copied files")
+let folder = FileManager.default.temporaryDirectory.appendingPathComponent("veylit-pictures-\(UUID().uuidString)", isDirectory: true)
+try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+func draw(_ color: NSColor, _ name: String) -> URL {
+    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 600, pixelsHigh: 300, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    NSGraphicsContext.saveGraphicsState(); NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    color.setFill(); NSRect(x: 0, y: 0, width: 600, height: 300).fill(); NSGraphicsContext.restoreGraphicsState()
+    let url = folder.appendingPathComponent(name); try! rep.representation(using: .png, properties: [:])!.write(to: url); return url
+}
+func write(_ name: String) -> URL { let url = folder.appendingPathComponent(name); try! Data("hello".utf8).write(to: url); return url }
+func middle(_ image: NSImage?) -> NSColor? {
+    guard let cg = image?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+    return NSBitmapImageRep(cgImage: cg).colorAt(x: cg.width / 2, y: cg.height / 2)?.usingColorSpace(.deviceRGB)
+}
+MainActor.assumeIsolated {
+    func load(_ url: URL) -> NSImage? {
+        var result: NSImage?, done = false
+        Task { @MainActor in result = await FilePictures.load(url); done = true }
+        let limit = Date().addingTimeInterval(20)
+        while !done, Date() < limit { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+        return result
+    }
+    let shot = draw(.red, "Screenshot 1.png"), notes = write("notes.txt"), gone = folder.appendingPathComponent("gone.png")
+    check([shot, write("a.mov"), write("b.pdf"), write("c.JPG")].allSatisfy(FilePictures.suits), "screenshots, videos and PDFs get one")
+    check(![notes, folder, gone].contains(where: FilePictures.suits), "other files, folders and missing files keep their icon")
+    let picture = load(shot), red = middle(picture)
+    check((red?.redComponent ?? 0) > 0.8 && (red?.blueComponent ?? 1) < 0.3, "it shows what's in the file")
+    check(picture.map { abs($0.size.width / $0.size.height - 2) < 0.1 } == true, "with its shape")
+    check(FilePictures.ready(shot) != nil, "and is there at once the next time")
+    _ = draw(.blue, "Screenshot 1.png")
+    try! FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(60)], ofItemAtPath: shot.path)
+    check((middle(load(shot))?.blueComponent ?? 0) > 0.8, "saving the file again makes a new one")
+    check(load(gone) == nil && load(notes) == nil && load(write("broken.png")) == nil, "none for a missing, plain or broken file")
+}
+try? FileManager.default.removeItem(at: folder)
 
 print(failures == 0 ? "All passed" : "\(failures) failed")
 exit(failures == 0 ? 0 : 1)

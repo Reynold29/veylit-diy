@@ -112,17 +112,21 @@ struct ClipThumb: View {
         let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         let plain = item.kind == .text || item.kind == .link
         picture
-            .frame(width: size, height: size)
+            .frame(width: width, height: size)
             .background(shape.fill(plain ? item.tint.opacity(0.14) : Color.clear))
             .clipShape(shape)
     }
+    private var file: URL { URL(fileURLWithPath: item.filePaths.first ?? "/") }
+    /// Pictures are wider, because a screenshot squeezed into a square is hard to tell from the next one.
+    private var width: CGFloat { item.kind == .image || (item.kind == .file && FilePictures.suits(file)) ? size * 1.5 : size }
+
     @ViewBuilder private var picture: some View {
         switch item.kind {
         case .image:
             if let img = ClipboardModel.shared.thumb(for: item) { Image(nsImage: img).resizable().scaledToFill() }
             else { Image(systemName: "photo").foregroundStyle(item.tint) }
         case .color: item.tint
-        case .file: Image(nsImage: NSWorkspace.shared.icon(forFile: item.filePaths.first ?? "/")).resizable()
+        case .file: FilePicture(url: file, size: CGSize(width: width, height: size), fills: true)
         case .link: Image(systemName: "link").font(.system(size: 13, weight: .medium)).foregroundStyle(item.tint)
         case .text: Image(systemName: "text.alignleft").font(.system(size: 13, weight: .medium)).foregroundStyle(item.tint)
         }
