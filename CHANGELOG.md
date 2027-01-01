@@ -1,6 +1,13 @@
 # Changelog
 
-## 2.7.0
+## 2.7.1 (2027-01-01)
+
+**Fixed**
+- The island stayed over full-screen apps and videos on MacBooks with a notch, with the music bars still moving.
+  It now fades out and the bars rest while the sound plays on. Move the pointer to the top edge, or use a shortcut,
+  to bring it back. To keep it there, turn on "Stay visible over full-screen apps" in Settings › General.
+
+## 2.7.0 (2026-12-31)
 
 The first release of this fork, [Reynold29/veylit-diy](https://github.com/Reynold29/veylit-diy), based on
 [Veylit](https://github.com/code-savan/veylit) 2.6.0.
