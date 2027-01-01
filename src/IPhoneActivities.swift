@@ -13,7 +13,7 @@ import ApplicationServices
 import SwiftUI
 
 struct LiveActivity: Identifiable, Equatable {
-    enum Source: Equatable { case iphone, shortcut }
+    enum Source: Equatable { case iphone, shortcut, airDrop }
     let id: String
     var app: String
     var symbol: String

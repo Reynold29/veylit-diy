@@ -21,6 +21,7 @@ struct LiveNotice: Identifiable, Equatable {
         case "calendar": return "calendar"
         case "battery": return "battery.25percent"
         case "notification": return "app.badge.fill"
+        case "airdrop": return "airplayaudio"
         case "clipboard": return "doc.on.clipboard.fill"
         case "undo": return "clock.arrow.circlepath"
         default: return "bell.fill"

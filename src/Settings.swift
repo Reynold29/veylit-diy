@@ -355,6 +355,8 @@ private struct MediaPane: View {
     @AppStorage("hudVolume") private var volume = true
     @AppStorage("hudBrightness") private var brightness = true
     @AppStorage("hudBattery") private var battery = true
+    @AppStorage("replaceLevels") private var replace = true
+    @AppStorage("airDropIsland") private var airDrop = true
     var body: some View {
         @Bindable var island = IslandModel.shared
         Form {
@@ -375,8 +377,16 @@ private struct MediaPane: View {
                 Toggle("Volume", isOn: $volume)
                 Toggle("Display brightness", isOn: $brightness)
                 Toggle("Charging", isOn: $battery)
-                Text("These appear alongside macOS's own indicators; Veylit doesn't replace them.").font(.caption).foregroundStyle(.secondary)
+                Toggle("AirDrop", isOn: $airDrop)
+                Text("Files arriving by AirDrop show their progress. You still accept them in the macOS notification.").font(.caption).foregroundStyle(.secondary)
             }
+            Section("macOS sliders") {
+                Toggle("Hide the macOS volume and brightness sliders", isOn: $replace).disabled(!volume && !brightness)
+                AccessibilityRow(reason: "Lets Veylit handle the volume and brightness keys, so only the island shows the level.")
+                Text("With an external display that has its own brightness, or an output whose volume macOS can't change, the keys work as macOS has them.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .onChange(of: [volume, brightness, replace]) { _, _ in LevelKeys.shared.sync() }
             Section("Connection") {
                 LabeledContent("Status") { Text(MediaModel.shared.error ?? (MediaModel.shared.active ? "Playing from \(MediaModel.shared.appName)" : "Ready")).foregroundStyle(.secondary) }
                 Button("Reconnect") { MediaEngine.shared.retry() }

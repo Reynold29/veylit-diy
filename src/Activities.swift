@@ -127,10 +127,7 @@ final class Activities: NSObject, QLPreviewPanelDataSource {
     }
 
     func airDrop(_ urls: [URL]) {
-        guard let service = NSSharingService(named: .sendViaAirDrop), service.canPerform(withItems: urls) else {
-            shelfMessage = "AirDrop isn't available right now."; return
-        }
-        service.perform(withItems: urls)
+        if !AirDrop.shared.send(urls) { shelfMessage = "AirDrop isn't available right now." }
     }
 
     func preview(_ url: URL) {

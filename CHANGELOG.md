@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.8.0 (2027-01-01)
+
+**New**
+- **Volume and brightness live in the notch.** Press the keys and the island widens to "Volume" or "Brightness"
+  with its level, and the macOS slider stays away. It also works while the island is open, and for a moment over
+  full-screen apps. Needs Accessibility. To get the macOS sliders back, go to Settings › Now Playing.
+- **AirDrop in the notch.** Files arriving show their name and progress, and the island says when they're in.
+  Files you send from the Shelf say when they've gone.
+
 ## 2.7.1 (2027-01-01)
 
 **Fixed**
