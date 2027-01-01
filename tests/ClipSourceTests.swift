@@ -28,5 +28,21 @@ check(web.reference(copied: day, zone: utc) == "EdTech in Schools. example.org. 
 check(pdf.reference(copied: day, zone: utc) == "report.pdf, p. 3 (copied 1 January 1970).", "a file reference")
 check((try? JSONDecoder().decode(ClipSource.self, from: JSONEncoder().encode(web))) == web, "saves and loads")
 
+print("The line under each copy")
+let cal = Calendar.current, noon = cal.date(from: DateComponents(year: 2026, month: 6, day: 17, hour: 12))!
+func at(_ d: Int, _ m: Int = 6, _ y: Int = 2026) -> Date { cal.date(from: DateComponents(year: y, month: m, day: d, hour: 9, minute: 5))! }
+let time = at(17).formatted(date: .omitted, time: .shortened)
+check(ClipItem.when(at(17), now: noon) == "Today, \(time)" && ClipItem.when(at(16), now: noon) == "Yesterday, \(time)", "today and yesterday by name, with the time")
+check(ClipItem.when(at(3), now: noon).contains("3") && ClipItem.when(at(3), now: noon).hasSuffix(", \(time)") && !ClipItem.when(at(3), now: noon).contains("2026"), "other days by date, with the time")
+check(ClipItem.when(at(3, 6, 2025), now: noon).contains("2025"), "other years say so")
+MainActor.assumeIsolated {
+    var copy = ClipItem(kind: .text, text: "Hi", appBundleID: "com.apple.finder")
+    check(copy.origin.hasPrefix("Finder · Today, "), "the app comes first")
+    copy.source = web
+    check(copy.origin.hasSuffix(" · EdTech in Schools · example.org"), "and the page last, when it's known")
+    copy.appBundleID = "no.such.app"
+    check(copy.origin.hasPrefix("Today, "), "an app that's gone is left out")
+}
+
 print(failures == 0 ? "All passed" : "\(failures) failed")
 exit(failures == 0 ? 0 : 1)
