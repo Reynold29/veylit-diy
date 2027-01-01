@@ -54,5 +54,10 @@ check(KeyCombo.name(kVK_ANSI_Q, typed: "a") == "A", "a letter is named by what i
 check(KeyCombo.name(200, typed: "") == nil, "a key with no name is ignored")
 check(press(kVK_Space, " ", [.shift, .command])?.text == "⇧⌘Space", "a key press is read")
 
+let listed = SettingsPane.groups.flatMap { $0 }
+check(listed.count == SettingsPane.allCases.count && Set(listed) == Set(SettingsPane.allCases), "every Settings section is in the sidebar, once")
+check(listed.contains { $0.title == "Keyboard Shortcuts" }, "shortcuts have a section of their own")
+check(SettingsPane.allCases.allSatisfy { NSImage(systemSymbolName: $0.symbol, accessibilityDescription: nil) != nil }, "every section has an icon")
+
 print(failures == 0 ? "All shortcut tests passed" : "\(failures) shortcut test(s) failed")
 if failures > 0 { d.removePersistentDomain(forName: domain); exit(1) }

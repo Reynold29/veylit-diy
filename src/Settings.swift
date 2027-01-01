@@ -6,12 +6,13 @@ import SwiftUI
 import ServiceManagement
 
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case general, island, media, today, devices, drop, clipboard, notes, privacy, lockScreen, about
+    case general, island, shortcuts, media, today, devices, drop, clipboard, notes, privacy, lockScreen, about
     var id: String { rawValue }
     var title: String {
         switch self {
         case .general: return "General"
         case .island: return "Island"
+        case .shortcuts: return "Keyboard Shortcuts"
         case .media: return "Now Playing"
         case .today: return "Today & Alerts"
         case .devices: return "Devices"
@@ -27,6 +28,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         switch self {
         case .general: return "gearshape.fill"
         case .island: return "capsule.fill"
+        case .shortcuts: return "keyboard.fill"
         case .media: return "play.fill"
         case .today: return "calendar"
         case .devices: return "headphones"
@@ -42,6 +44,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         switch self {
         case .general: return .gray
         case .island: return Color(white: 0.15)
+        case .shortcuts: return .green
         case .media: return .pink
         case .today: return .red
         case .devices: return .blue
@@ -55,15 +58,20 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     }
 }
 
+extension SettingsPane {
+    /// The sidebar, top to bottom.
+    static let groups: [[SettingsPane]] = [
+        [.general, .island, .shortcuts], [.media, .today, .devices, .drop, .clipboard, .notes], [.privacy, .lockScreen, .about],
+    ]
+}
+
 struct SettingsRoot: View {
     static var initialPane: SettingsPane = .general
     @State private var pane: SettingsPane? = SettingsRoot.initialPane
     var body: some View {
         NavigationSplitView {
             List(selection: $pane) {
-                Section { ForEach([SettingsPane.general, .island]) { row($0) } }
-                Section { ForEach([SettingsPane.media, .today, .devices, .drop, .clipboard, .notes]) { row($0) } }
-                Section { ForEach([SettingsPane.privacy, .lockScreen, .about]) { row($0) } }
+                ForEach(SettingsPane.groups, id: \.self) { group in Section { ForEach(group) { row($0) } } }
             }
             .listStyle(.sidebar)
             .navigationSplitViewColumnWidth(210)
@@ -72,6 +80,7 @@ struct SettingsRoot: View {
                 switch pane ?? .general {
                 case .general: GeneralPane()
                 case .island: IslandPane()
+                case .shortcuts: ShortcutsPane()
                 case .media: MediaPane()
                 case .today: TodayPane()
                 case .devices: DevicesPane()
@@ -83,6 +92,9 @@ struct SettingsRoot: View {
                 case .about: AboutPane()
                 }
             }
+            // A page that touches the title bar scrolls on behind it, and runs into the title. This gap stops it there.
+            .padding(.top, 1)
+            .clipped()
             .navigationTitle((pane ?? .general).title)
         }
         .frame(minWidth: 760, minHeight: 540)
@@ -174,6 +186,17 @@ private struct GeneralPane: View {
                 Text("When it's off, a full-screen app or video has the screen to itself. Move the pointer to the top edge to bring the island back.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+// MARK: Keyboard Shortcuts
+
+private struct ShortcutsPane: View {
+    var body: some View {
+        Form {
+            Section { PaneHeader(pane: .shortcuts, detail: "These work in every app. Click one, then press the keys you want instead.") }
             ShortcutSection()
         }
         .formStyle(.grouped)

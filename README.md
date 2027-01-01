@@ -83,7 +83,7 @@ those, download the latest version once by hand.
   right now: the meeting about to start, the ride arriving, the song playing.
 - **Pets.** Pick a cat, dog, wolf, parrot, bunny or penguin in Settings, Island. Each one crosses the notch
   in its own way, keeps its own habits, and curls up when you're away. Off until you choose one.
-- **Shortcuts:** ⌃⌥Space island · ⌥P clipboard · ⌃⌥Z undo · ⌃⌥N note · ⌃⌥P privacy mode. Change any of them in Settings › General. The ? in the island lists them all, with the gestures.
+- **Shortcuts:** ⌃⌥Space island · ⌥P clipboard · ⌃⌥Z undo · ⌃⌥N note · ⌃⌥P privacy mode. Change any of them in Settings › Keyboard Shortcuts. The ? in the island lists them all, with the gestures.
 - **Privacy mode** hides titles, notes and alerts with one shortcut, for screen sharing.
 - **The first tab follows you.** With the Clipboard tab on (Settings › Clipboard & Undo), it swaps places with Now Playing:
   whichever happened last comes first. Tabs never move while the pointer is on the island.

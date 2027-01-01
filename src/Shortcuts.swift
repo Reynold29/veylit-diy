@@ -184,10 +184,8 @@ struct ShortcutSection: View {
         Section {
             ForEach(Keys.actions, id: \.id) { ShortcutRow(id: $0.id, title: $0.title) }
             if r.changed { Button("Use the Standard Shortcuts") { withAnimation(Motion.pick(Motion.smooth)) { r.reset() } } }
-        } header: {
-            Text("Keyboard")
         } footer: {
-            Text("Click a shortcut, then press the new keys. Esc cancels.").font(.caption).foregroundStyle(.secondary)
+            Text("Esc cancels. Keys that Veylit or macOS already uses can't be chosen.").font(.caption).foregroundStyle(.secondary)
         }
         .onDisappear { r.stop() }
     }

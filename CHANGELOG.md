@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.8.1 (2027-01-01)
+
+**Changed**
+- **Keyboard Shortcuts has its own section** in Settings, with every shortcut in one place. They were in General.
+
+**Fixed**
+- In Settings, the page scrolled right behind its title, so the two overlapped.
+
 ## 2.8.0 (2027-01-01)
 
 **New**
